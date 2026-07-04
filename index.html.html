@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FPL TATA Test Drive E-App</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#1e293b}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+select{-webkit-appearance:none;appearance:none}
+a{color:inherit}
+
+.app-shell{min-height:100vh}
+.page{max-width:680px;margin:0 auto;padding:22px 16px 48px}
+.hdr{background:#002244;color:#fff;padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-fpl{font-size:8px;color:#475569;letter-spacing:2.5px;font-weight:900;text-transform:uppercase;line-height:1}
+.hdr-name{font-size:13px;font-weight:900;line-height:1.3}
+.user-chip{background:rgba(232,150,26,.15);border:1px solid rgba(232,150,26,.3);color:#E8961A;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700}
+.logout-btn{background:transparent;border:1px solid rgba(255,255,255,.15);color:#94a3b8;border-radius:8px;padding:4px 12px;font-size:11px}
+
+.card{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:12px}
+.sec-lbl{font-size:11px;font-weight:800;color:#E8961A;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+
+.inp{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;background:#fff;outline:none;color:#1e293b;transition:border-color .15s}
+.inp:focus{border-color:#E8961A;box-shadow:0 0 0 3px rgba(232,150,26,.12)}
+.inp-ro{background:#f1f5f9;color:#64748b;cursor:not-allowed}
+.sel{width:100%;padding:10px 32px 10px 14px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat right 12px center;outline:none;color:#1e293b;-webkit-appearance:none;appearance:none}
+.sel:focus{border-color:#E8961A}
+.sel:disabled{background-color:#f1f5f9;color:#94a3b8;cursor:not-allowed}
+.ta{width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;background:#fff;outline:none;color:#1e293b;resize:vertical;transition:border-color .15s}
+.ta:focus{border-color:#E8961A}
+.lbl{display:block;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.mb{margin-bottom:16px}
+.pw-wrap{position:relative}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:16px;color:#94a3b8;padding:0;line-height:1}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:10px;border:none;font-size:14px;padding:11px 20px;transition:opacity .15s;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.b-pri{background:#E8961A;color:#002244}
+.b-ok{background:#ecfdf5;color:#065f46;border:1.5px solid #a7f3d0}
+.b-del{background:#fef2f2;color:#991b1b;border:1.5px solid #fecaca}
+.b-neu{background:#e2e8f0;color:#374151}
+.b-pur{background:#7c3aed;color:#fff}
+.b-grn{background:#059669;color:#fff}
+.b-red{background:#dc2626;color:#fff}
+.b-sm{font-size:12px;padding:7px 14px}
+.b-fw{width:100%}
+.b-f1{flex:1}
+.row{display:flex;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+
+.login-bg{min-height:100vh;background:#002244;display:flex;flex-direction:column}
+.login-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.login-footer{text-align:center;padding-bottom:24px;font-size:11px;font-weight:500;color:#334155}
+.role-grid{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;max-width:400px}
+.role-card{flex:1 1 100px;max-width:130px;padding:18px 8px;border-radius:16px;color:#fff;text-align:center;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);transition:all .2s}
+.role-card:hover{background:rgba(232,150,26,.12);border-color:rgba(232,150,26,.45)}
+.login-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;width:100%;max-width:360px}
+.dk-inp{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.15);font-size:14px;background:rgba(255,255,255,.08);color:#fff;outline:none}
+.dk-pw{padding-right:44px}
+.dk-lbl{display:block;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.err-box{background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#fca5a5;font-weight:600;margin-bottom:14px}
+.ok-msg{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:10px 14px;font-size:13px;color:#6ee7b7;font-weight:600;margin-bottom:14px}
+.forgot-link{background:none;border:none;color:#E8961A;font-size:12px;font-weight:700;text-decoration:underline;padding:0}
+
+.tab-bar{display:flex;gap:3px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:16px;overflow-x:auto}
+.tab{flex:1;min-width:64px;padding:8px 3px;border:none;border-radius:10px;font-weight:700;font-size:10.5px;background:transparent;color:#6b7280;white-space:nowrap;transition:all .2s}
+.tab.on{background:#002244;color:#fff}
+.tbadge{display:inline-block;border-radius:20px;padding:1px 5px;font-size:9px;font-weight:800;margin-left:2px}
+.tbadge.on{background:#E8961A;color:#002244}
+.tbadge.off{background:#e2e8f0;color:#374151}
+
+.st-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.st-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+
+.prog{margin:14px 0 6px}
+.prog-inner{display:flex;align-items:flex-start;justify-content:space-between;position:relative}
+.prog-track{position:absolute;top:7px;left:6%;right:6%;height:2px;background:#e2e8f0}
+.prog-fill{height:100%;border-radius:2px;background:linear-gradient(to right,#E8961A,#059669);transition:width .4s}
+.prog-step{display:flex;flex-direction:column;align-items:center;z-index:1;flex:1}
+.prog-dot{width:14px;height:14px;border-radius:50%;border:2px solid #cbd5e1;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900}
+.prog-dot.done{background:#059669;border-color:#059669;color:#fff}
+.prog-dot.act{background:#E8961A;border-color:#E8961A}
+.prog-lbl{font-size:9px;margin-top:5px;text-align:center;color:#9ca3af}
+.prog-lbl.lit{color:#374151;font-weight:600}
+
+.ii-l{font-size:10px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.ii-v{font-size:13px;color:#1e293b;font-weight:600;margin-top:2px;word-break:break-word}
+
+.empty{text-align:center;padding:40px 20px}
+.empty-ic{font-size:44px;margin-bottom:10px}
+.empty-t{font-weight:700;font-size:16px;color:#002244}
+.empty-s{font-size:13px;color:#94a3b8;margin-top:5px}
+.back-btn{background:#e2e8f0;color:#374151;border:none;font-size:14px;font-weight:700;padding:8px 14px;border-radius:10px}
+.page-title{margin:0;font-size:22px;font-weight:900;color:#002244}
+.sub-txt{font-size:13px;color:#94a3b8;margin-top:3px}
+.live{font-size:11px;color:#10b981;margin-top:3px;font-weight:700;display:flex;align-items:center;gap:5px}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;animation:pulse 1.6s infinite;flex-shrink:0}
+@keyframes pulse{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+.avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-box{flex:1;border-radius:12px;padding:10px 4px;text-align:center}
+.info-banner{border-radius:14px;padding:13px 16px;margin:12px 0;display:flex;gap:12px;align-items:flex-start}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════
+   DEFAULTS
+═══════════════════════════════════════ */
+var DEF_MODELS=['Tiago','Tigor','Altroz','Punch','Nexon','Curvv','Sierra','Harrier','Safari','Xpress T','Tiago.EV','Punch.EV','Nexon.EV','Curvv.EV','Harrier.EV'];
+var DEF_TRANS=['MT','DCA','AMT','AT','EV'];
+var DEF_FUELS=['Petrol','Petrol + CNG','Diesel','EV'];
+var DEF_VEH={models:DEF_MODELS.slice(),transmissions:DEF_TRANS.slice(),fuelTypes:DEF_FUELS.slice()};
+var DEF_GM={id:'GM001',password:'GM@2024',name:'General Manager'};
+var DEF_MGRS=[{id:'MGR001',name:'Manager One',password:'FPL@2024'},{id:'MGR002',name:'Manager Two',password:'FPL@2024'}];
+var DEF_ADVS=[{id:'CA001',name:'Customer Advisor 1',password:'CA@001'},{id:'CA002',name:'Customer Advisor 2',password:'CA@002'},{id:'CA003',name:'Customer Advisor 3',password:'CA@003'}];
+
+/* ═══════════════════════════════════════
+   STATUS CONFIG
+═══════════════════════════════════════ */
+var SC={
+  pending:{label:'Pending Approval',bg:'#FEF3C7',txt:'#92400E',dot:'#F59E0B'},
+  approved:{label:'Approved',bg:'#ECFDF5',txt:'#065F46',dot:'#10B981'},
+  location_shared:{label:'On Location',bg:'#EDE9FE',txt:'#5B21B6',dot:'#8B5CF6'},
+  completed:{label:'Completed',bg:'#F3F4F6',txt:'#374151',dot:'#9CA3AF'},
+  rejected:{label:'Rejected',bg:'#FEE2E2',txt:'#991B1B',dot:'#EF4444'}
+};
+var PS=['pending','approved','location_shared','completed'];
+var PL=['Submitted','Approved','On Location','Done'];
+
+/* ═══════════════════════════════════════
+   STORAGE
+═══════════════════════════════════════ */
+var SK={d:'fpl_d9',a:'fpl_a9',m:'fpl_m9',g:'fpl_g9',v:'fpl_v9',p:'fpl_p9',f:'fpl_f9'};
+function ld(k){try{var x=localStorage.getItem(k);return x?JSON.parse(x):null;}catch(e){return null;}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* Snapshot of last-known-saved JSON per store, used to detect real changes during polling */
+var LAST={d:'[]',a:'[]',m:'[]',v:'{}',p:'[]',f:'[]'};
+
+/* ═══════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════ */
+var S={
+  loading:true,
+  loggedIn:false,role:null,user:null,
+  drives:[],advisors:[],managers:[],gm:DEF_GM,veh:DEF_VEH,pwdReqs:[],fleet:[],
+  selRole:null,loginErr:'',
+  forgotMode:false,forgotId:'',forgotMsg:null,
+  screen:'list',activeDriveId:null,
+  gps:null,gpsLoad:false,gpsErr:null,
+  mgrTab:'pend',rejId:null,
+  gmTab:'ov',
+  showAddAdv:false,showAddMgr:false,showAddFleet:false,
+  editMgrId:null,resetMgrId:null,delMgrId:null,delAdvId:null,resetPwdId:null,
+  editFleetId:null,delFleetId:null
+};
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+function mkId(p){return (p||'ID')+'-'+Math.random().toString(36).substr(2,5).toUpperCase();}
+function now(){return new Date().toISOString();}
+function fmt(iso){
+  if(!iso)return'—';
+  try{return new Date(iso).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+  catch(e){return iso;}
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function gv(id){var el=document.getElementById(id);return el?el.value:'';}
+function se(id){return document.getElementById(id);}
+function activeD(){
+  if(!S.activeDriveId)return null;
+  for(var i=0;i<S.drives.length;i++){if(S.drives[i].id===S.activeDriveId)return S.drives[i];}
+  return null;
+}
+
+/* Screens/panels that contain live text-entry — polling must never re-render while any of these are open, or typed input gets wiped */
+function isFormActive(){
+  if(!S.loggedIn) return true;
+  if(S.role==='adv'){
+    if(S.screen==='new'||S.screen==='done') return true;
+  } else if(S.role==='mgr'){
+    if(S.showAddAdv||S.rejId||S.resetPwdId) return true;
+  } else if(S.role==='gm'){
+    if(S.showAddMgr||S.editMgrId||S.resetMgrId||S.resetPwdId) return true;
+    if(S.gmTab==='veh') return true;
+    if(S.showAddFleet||S.editFleetId) return true;
+  }
+  return false;
+}
+
+/* ═══════════════════════════════════════
+   SAVE HELPERS
+═══════════════════════════════════════ */
+function saveDrives(d){S.drives=d;sv(SK.d,d);LAST.d=JSON.stringify(d);}
+function saveAdvisors(a){S.advisors=a;sv(SK.a,a);LAST.a=JSON.stringify(a);}
+function saveManagers(m){S.managers=m;sv(SK.m,m);LAST.m=JSON.stringify(m);}
+function saveVeh(v){S.veh=v;sv(SK.v,v);LAST.v=JSON.stringify(v);}
+function savePwd(p){S.pwdReqs=p;sv(SK.p,p);LAST.p=JSON.stringify(p);}
+function saveFleet(f){S.fleet=f;sv(SK.f,f);LAST.f=JSON.stringify(f);}
+
+/* ═══════════════════════════════════════
+   CSV EXPORT
+═══════════════════════════════════════ */
+function exportCSV(){
+  if(!S.drives.length){alert('No records to export.');return;}
+  function ec(v){var s=v==null?'':String(v);return'"'+s.replace(/"/g,'""')+'"';}
+  var hdrs=['Drive ID','Date','Status','Advisor','Advisor ID','Customer','Mobile','Model','Reg No','Transmission','Fuel','Start ODO','End ODO','Distance','Location','GPS Coords','GPS Acc(m)','Maps Link','Loc Shared At','Issues','Mgr Note','By Manager','Mgr Action At','Completed At'];
+  var rows=S.drives.map(function(d){
+    var dist=(d.odoEnd!=null)?(Number(d.odoEnd)-Number(d.odoStart)):'';
+    return[d.id,d.createdAt?new Date(d.createdAt).toLocaleString():'',SC[d.status]?SC[d.status].label:d.status,
+      d.advisorName,d.advisorId,d.customerName,d.customerMobile,d.model,d.regNo,d.transmission,d.fuelType,
+      d.odoStart,d.odoEnd!=null?d.odoEnd:'',dist,d.location,
+      d.locationShared||'',d.locationAccuracy!=null?d.locationAccuracy:'',d.locationMapsUrl||'',
+      d.locationSharedAt?new Date(d.locationSharedAt).toLocaleString():'',
+      d.issues||'None',d.managerNote||'',d.actionByManagerName||'',
+      d.managerActionAt?new Date(d.managerActionAt).toLocaleString():'',
+      d.completedAt?new Date(d.completedAt).toLocaleString():''].map(ec);
+  });
+  var csv=[hdrs.map(ec)].concat(rows).map(function(r){return r.join(',');}).join('\n');
+  var b=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement('a');
+  a.href=u;a.download='FPL_TATA_'+now().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u);
+}
+
+/* ═══════════════════════════════════════
+   GPS
+═══════════════════════════════════════ */
+function getGPS(){
+  S.gpsLoad=true;S.gps=null;S.gpsErr=null;render();
+  navigator.geolocation.getCurrentPosition(
+    function(pos){
+      var la=pos.coords.latitude,lo=pos.coords.longitude,ac=pos.coords.accuracy;
+      S.gps={lat:la,lng:lo,acc:ac,url:'https://maps.google.com/?q='+la+','+lo};
+      S.gpsLoad=false;render();
+    },
+    function(err){
+      var msgs={1:'Location access denied. Enable in browser settings.',2:'GPS unavailable. Try outdoors.',3:'GPS timed out. Please try again.'};
+      S.gpsErr=msgs[err.code]||'Unable to get GPS.';S.gpsLoad=false;render();
+    },
+    {enableHighAccuracy:true,timeout:30000,maximumAge:0}
+  );
+}
+
+/* ═══════════════════════════════════════
+   HTML BUILDERS
+═══════════════════════════════════════ */
+function stBadge(st){
+  var c=SC[st]||SC.pending;
+  return'<span class="st-badge" style="background:'+c.bg+';color:'+c.txt+'"><span class="st-dot" style="background:'+c.dot+'"></span>'+esc(c.label)+'</span>';
+}
+
+function progBar(st){
+  if(st==='rejected')return'';
+  var idx=PS.indexOf(st);
+  var pct=idx<=0?'0%':(idx/(PS.length-1)*100)+'%';
+  var steps='';
+  for(var i=0;i<PS.length;i++){
+    var done=i<idx,act=i===idx;
+    var dc=done?'prog-dot done':act?'prog-dot act':'prog-dot';
+    var lc=(done||act)?'prog-lbl lit':'prog-lbl';
+    steps+='<div class="prog-step"><div class="'+dc+'">'+(done?'✓':'')+'</div><div class="'+lc+'">'+PL[i]+'</div></div>';
+  }
+  return'<div class="prog"><div class="prog-inner"><div class="prog-track"><div class="prog-fill" style="width:'+pct+'"></div></div>'+steps+'</div></div>';
+}
+
+function infoI(l,v){return'<div><div class="ii-l">'+esc(l)+'</div><div class="ii-v">'+esc(v||'—')+'</div></div>';}
+function fLabel(t,req){return'<label class="lbl">'+esc(t)+(req?'<span style="color:#ef4444"> *</span>':'')+'</label>';}
+
+function tField(id,lbl,ph,type,val,req,hint){
+  return'<div class="mb">'+fLabel(lbl,req)+'<input type="'+(type||'text')+'" id="'+id+'" class="inp" placeholder="'+esc(ph||'')+'" value="'+esc(val||'')+'"/>'+(hint?'<div style="font-size:11px;color:#94a3b8;margin-top:4px">'+esc(hint)+'</div>':'')+'</div>';
+}
+
+function roField(id,lbl,ph){
+  return'<div class="mb">'+fLabel(lbl)+'<input type="text" id="'+id+'" class="inp inp-ro" value="" readonly placeholder="'+esc(ph||'Auto-fills from registration number')+'"/></div>';
+}
+
+function sField(id,lbl,opts,val,ph,req){
+  var o='<option value="">'+esc(ph||'Select…')+'</option>';
+  opts.forEach(function(x){o+='<option value="'+esc(x)+'"'+(x===val?' selected':'')+'>'+esc(x)+'</option>';});
+  return'<div class="mb">'+fLabel(lbl,req)+'<select id="'+id+'" class="sel">'+o+'</select></div>';
+}
+
+function aField(id,lbl,ph,val,rows){
+  return'<div class="mb">'+(lbl?fLabel(lbl):'')+'<textarea id="'+id+'" class="ta" rows="'+(rows||3)+'" placeholder="'+esc(ph||'')+'">'+esc(val||'')+'</textarea></div>';
+}
+
+function pwField(id,lbl,ph,req){
+  return'<div class="mb">'+fLabel(lbl,req)+'<div class="pw-wrap"><input type="password" id="'+id+'" class="inp dk-pw" placeholder="'+esc(ph||'')+'"/><button type="button" class="pw-eye" onclick="togglePwd(\''+id+'\',this)">👁</button></div></div>';
+}
+
+function empt(ic,t,s){
+  return'<div class="card empty"><div class="empty-ic">'+ic+'</div><div class="empty-t">'+esc(t)+'</div>'+(s?'<div class="empty-s">'+esc(s)+'</div>':'')+'</div>';
+}
+
+function bkRow(t,s){
+  return'<div style="display:flex;align-items:center;gap:14px;margin-bottom:22px"><button class="back-btn" onclick="goBack()">←</button><div><h2 class="page-title">'+esc(t)+'</h2>'+(s?'<div class="sub-txt">'+esc(s)+'</div>':'')+'</div></div>';
+}
+
+/* Registration number dropdown fed entirely by the GM-managed Fleet list */
+function regSelectHtml(){
+  if(!S.fleet.length){
+    return'<div class="mb">'+fLabel('Registration Number',true)
+      +'<select id="regsel" class="sel" disabled><option value="">No vehicles added yet — ask your GM</option></select>'
+      +'<div style="font-size:11px;color:#94a3b8;margin-top:4px">Your GM needs to add registered vehicles before you can submit a request.</div></div>';
+  }
+  var opts='<option value="">Select registration number</option>';
+  S.fleet.forEach(function(v){opts+='<option value="'+esc(v.regNo)+'">'+esc(v.regNo)+' — '+esc(v.model)+'</option>';});
+  return'<div class="mb">'+fLabel('Registration Number',true)+'<select id="regsel" class="sel" onchange="onRegSelected()">'+opts+'</select></div>';
+}
+
+function onRegSelected(){
+  var regNo=gv('regsel');
+  var match=null;
+  for(var i=0;i<S.fleet.length;i++){if(S.fleet[i].regNo===regNo){match=S.fleet[i];break;}}
+  var m=se('mod-ro'),t=se('tr-ro'),f=se('ft-ro');
+  if(match){if(m)m.value=match.model;if(t)t.value=match.transmission;if(f)f.value=match.fuelType;}
+  else{if(m)m.value='';if(t)t.value='';if(f)f.value='';}
+}
+
+/* ═══════════════════════════════════════
+   DRIVE CARD
+═══════════════════════════════════════ */
+function driveCard(d,role){
+  var mgrSlot='';
+  if(role==='mgr'||role==='gm'){
+    if(d.status==='location_shared'){
+      mgrSlot='<div style="margin-top:12px;padding:12px 14px;background:#ede9fe;border-radius:12px;border:1px solid #c4b5fd">'
+        +'<div style="font-size:11px;font-weight:800;color:#5b21b6;margin-bottom:6px">📍 ADVISOR ON LOCATION — VIEW ONLY</div>'
+        +'<div style="font-family:monospace;font-size:12px;color:#374151;background:#fff;border-radius:6px;padding:6px 10px;margin-bottom:8px;border:1px solid #e2e8f0">'+esc(d.locationShared)+'</div>'
+        +(d.locationMapsUrl?'<a href="'+esc(d.locationMapsUrl)+'" target="_blank" style="color:#7c3aed;font-size:12px;font-weight:700;text-decoration:none">🗺 Google Maps ↗</a>':'')
+        +(d.locationAccuracy?'<span style="font-size:11px;color:#94a3b8;float:right">±'+d.locationAccuracy+'m · '+fmt(d.locationSharedAt)+'</span>':'')
+        +'</div>';
+    }else if(d.status==='approved'){
+      mgrSlot='<div style="margin-top:12px;padding:8px 12px;background:#eff6ff;border-radius:10px;font-size:12px;color:#1d4ed8;font-weight:600">🔵 Approved — Awaiting advisor location update</div>';
+    }
+    if(role==='mgr'&&d.status==='pending'){
+      var rejForm=S.rejId===d.id
+        ?'<div style="margin-top:12px;padding:14px;background:#fef2f2;border-radius:12px;border:1px solid #fecaca">'
+          +aField('rej-note-'+d.id,'Reason for rejection (optional)','Enter reason…','')
+          +'<div class="row"><button class="btn b-neu b-f1" onclick="S.rejId=null;render()">Cancel</button>'
+          +'<button class="btn b-del b-f1" onclick="confirmReject(\''+d.id+'\')">Confirm Reject</button></div></div>'
+        :'';
+      mgrSlot='<div style="margin-top:14px"><div class="row">'
+        +'<button class="btn b-ok b-f1" onclick="approveDrive(\''+d.id+'\')">✅ Approve</button>'
+        +'<button class="btn b-del b-f1" onclick="S.rejId=\''+d.id+'\';render()">❌ Reject</button>'
+        +'</div>'+rejForm+'</div>';
+    }
+    if(role==='mgr'&&d.status==='completed'){
+      var dist=Number(d.odoEnd)-Number(d.odoStart);
+      mgrSlot='<div style="margin-top:12px;padding:12px 14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">'
+        +'<div style="display:flex;justify-content:space-between;margin-bottom:10px">'
+        +'<div><div class="ii-l">Start ODO</div><div style="font-size:16px;font-weight:800">'+Number(d.odoStart).toLocaleString()+' km</div></div>'
+        +'<div style="text-align:center"><div class="ii-l" style="color:#059669">Driven</div><div style="font-size:16px;font-weight:800;color:#059669">+'+dist.toLocaleString()+' km</div></div>'
+        +'<div style="text-align:right"><div class="ii-l">End ODO</div><div style="font-size:16px;font-weight:800">'+Number(d.odoEnd).toLocaleString()+' km</div></div>'
+        +'</div>'
+        +(d.issues?'<div style="padding:8px 12px;background:#fef3c7;border-radius:8px;font-size:13px"><strong>⚠️ Issues: </strong>'+esc(d.issues)+'</div>'
+          :'<div style="font-size:13px;color:#059669;font-weight:700">✅ No issues reported</div>')
+        +'<div style="font-size:11px;color:#94a3b8;margin-top:8px">Completed '+fmt(d.completedAt)+'</div>'
+        +'</div>';
+    }
+  }
+  var advActions='';
+  if(role==='adv'){
+    if(d.status==='approved'){
+      advActions='<div style="margin-top:14px"><div style="font-size:12px;color:#059669;font-weight:700;margin-bottom:8px">✅ Approved — Car is cleared to go out</div>'
+        +'<button class="btn b-pur b-fw" onclick="S.activeDriveId=\''+d.id+'\';S.gps=null;S.gpsErr=null;S.gpsLoad=false;S.screen=\'gps\';render()">📍 I\'m at the Customer Location — Share GPS</button></div>';
+    }else if(d.status==='location_shared'){
+      advActions='<div style="margin-top:14px">'
+        +'<div style="padding:8px 12px;background:#ede9fe;border-radius:10px;font-size:12px;color:#5b21b6;font-weight:700;margin-bottom:10px">📍 GPS shared with Manager — view only</div>'
+        +'<button class="btn b-grn b-fw" onclick="S.activeDriveId=\''+d.id+'\';S.screen=\'done\';render()">🏁 Test Drive Done — Log ODO &amp; Complete</button></div>';
+    }else if(d.status==='completed'){
+      var dist2=Number(d.odoEnd)-Number(d.odoStart);
+      advActions='<div style="margin-top:12px;padding:10px 14px;background:#f0fdf4;border-radius:10px;font-size:13px;color:#065f46">'
+        +'<strong>Distance driven: </strong>'+dist2.toLocaleString()+' km'
+        +(d.issues?'<br><strong>Issues: </strong>'+esc(d.issues):'<br>No issues reported ✅')+'</div>';
+    }
+  }
+  var advRow=(role==='mgr'||role==='gm')?infoI('Customer Advisor',d.advisorName+' ('+d.advisorId+')'):'';
+  var rejNote=d.status==='rejected'&&d.managerNote?'<div style="margin-top:10px;padding:8px 12px;background:#fef2f2;border-radius:8px;font-size:13px;color:#991b1b"><strong>Reason: </strong>'+esc(d.managerNote)+'</div>':'';
+  return'<div class="card">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px">'
+    +'<div><div style="font-size:10px;font-weight:700;color:#cbd5e1">'+esc(d.id)+' · '+fmt(d.createdAt)+'</div>'
+    +'<div style="font-size:18px;font-weight:900;color:#002244;margin-top:2px">'+esc(d.customerName)+'</div>'
+    +'<div style="font-size:13px;color:#94a3b8">'+esc(d.customerMobile)+'</div></div>'
+    +stBadge(d.status)+'</div>'
+    +'<div class="grid2" style="margin-bottom:10px">'
+    +infoI('Model',d.model)+infoI('Reg. No.',d.regNo)
+    +infoI('Transmission',d.transmission)+infoI('Fuel Type',d.fuelType)
+    +infoI('Start ODO',d.odoStart?Number(d.odoStart).toLocaleString()+' km':'—')
+    +infoI('Test Drive To',d.location)
+    +advRow
+    +'</div>'
+    +progBar(d.status)+rejNote+mgrSlot+advActions
+    +'</div>';
+}
+
+/* ═══════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════ */
+function loginPage(){
+  var logo='<div style="text-align:center;margin-bottom:32px">'
+    +'<div style="font-size:48px;margin-bottom:8px">🚗</div>'
+    +'<div style="font-size:10px;color:#475569;font-weight:900;letter-spacing:4px;text-transform:uppercase;margin-bottom:6px">FPL</div>'
+    +'<div style="font-size:24px;font-weight:900;color:#fff;line-height:1.2">TATA Test Drive</div>'
+    +'<div style="font-size:20px;font-weight:800;color:#E8961A">E-App</div></div>';
+
+  if(!S.selRole){
+    return'<div class="login-bg"><div class="login-body">'+logo
+      +'<p style="font-size:13px;color:#64748b;text-align:center;margin-bottom:18px;font-weight:600">Select your role to sign in</p>'
+      +'<div class="role-grid">'
+      +'<button class="role-card" onclick="S.selRole=\'gm\';S.loginErr=\'\';render()">'
+        +'<div style="font-size:28px;margin-bottom:8px">👑</div>'
+        +'<div style="font-size:12px;font-weight:800;white-space:pre-line;line-height:1.4">General\nManager</div></button>'
+      +'<button class="role-card" onclick="S.selRole=\'mgr\';S.loginErr=\'\';render()">'
+        +'<div style="font-size:28px;margin-bottom:8px">👔</div>'
+        +'<div style="font-size:12px;font-weight:800;white-space:pre-line;line-height:1.4">Showroom\nManager</div></button>'
+      +'<button class="role-card" onclick="S.selRole=\'adv\';S.loginErr=\'\';render()">'
+        +'<div style="font-size:28px;margin-bottom:8px">🧑‍💼</div>'
+        +'<div style="font-size:12px;font-weight:800;white-space:pre-line;line-height:1.4">Customer\nAdvisor</div></button>'
+      +'</div></div><div class="login-footer">by L&amp;D Team</div></div>';
+  }
+
+  if(S.forgotMode){
+    var ftype=S.selRole==='mgr'?'Manager':'Advisor';
+    var fappr=S.selRole==='mgr'?'The GM':'Your Manager';
+    var fmsg=S.forgotMsg?(S.forgotMsg.ok?'<div class="ok-msg">✅ '+esc(S.forgotMsg.message)+'</div>':'<div class="err-box">⚠️ '+esc(S.forgotMsg.message)+'</div>'):'';
+    return'<div class="login-bg"><div class="login-body">'+logo
+      +'<div style="width:100%;max-width:360px">'
+      +'<button style="background:none;border:none;color:#94a3b8;font-size:13px;font-weight:600;margin-bottom:16px;padding:0" onclick="S.forgotMode=false;S.forgotMsg=null;render()">← Back to Login</button>'
+      +'<div class="login-box">'
+      +'<div style="font-size:16px;font-weight:900;color:#fff;margin-bottom:4px">🔑 Reset Password</div>'
+      +'<div style="font-size:12px;color:#94a3b8;margin-bottom:18px;line-height:1.6">Enter your '+ftype+' ID. '+fappr+' will set a new password from their dashboard.</div>'
+      +'<div class="mb"><label class="dk-lbl">'+ftype+' ID</label>'
+        +'<input type="text" id="forgot-id" class="dk-inp" placeholder="'+(S.selRole==='mgr'?'e.g. MGR001':'e.g. CA001')+'"/></div>'
+      +fmsg
+      +'<div class="row">'
+        +'<button class="btn b-neu b-f1" onclick="S.forgotMode=false;S.forgotMsg=null;render()">Back</button>'
+        +'<button class="btn b-pri b-f1" onclick="doForgot()">Send Request</button>'
+      +'</div></div></div></div><div class="login-footer">by L&amp;D Team</div></div>';
+  }
+
+  var rt=S.selRole==='gm'?'👑 GM Login':S.selRole==='mgr'?'👔 Manager Login':'🧑‍💼 Advisor Login';
+  var ph=S.selRole==='gm'?'e.g. GM001':S.selRole==='mgr'?'e.g. MGR001':'e.g. CA001';
+  var idLbl=S.selRole==='gm'?'GM ID':S.selRole==='mgr'?'Manager ID':'Advisor ID';
+  var errHtml=S.loginErr?'<div class="err-box">⚠️ '+esc(S.loginErr)+'</div>':'';
+  var forgotHtml=S.selRole!=='gm'
+    ?'<div style="text-align:right;margin-bottom:14px"><button class="forgot-link" onclick="S.forgotMode=true;S.forgotMsg=null;S.loginErr=\'\';render()">Forgot password?</button></div>':'';
+
+  return'<div class="login-bg"><div class="login-body">'+logo
+    +'<div style="width:100%;max-width:360px">'
+    +'<button style="background:none;border:none;color:#94a3b8;font-size:13px;font-weight:600;margin-bottom:16px;padding:0" onclick="S.selRole=null;S.loginErr=\'\';render()">← Back</button>'
+    +'<div class="login-box">'
+    +'<div style="font-size:17px;font-weight:900;color:#fff;margin-bottom:4px">'+rt+'</div>'
+    +'<div style="font-size:12px;color:#475569;margin-bottom:20px">Enter your credentials to continue</div>'
+    +'<div class="mb"><label class="dk-lbl">'+idLbl+'</label><input type="text" id="login-id" class="dk-inp" placeholder="'+esc(ph)+'" onkeydown="if(event.key===\'Enter\')doLogin()"/></div>'
+    +'<div class="mb"><label class="dk-lbl">Password</label><div class="pw-wrap"><input type="password" id="login-pw" class="dk-inp dk-pw" placeholder="Enter password" onkeydown="if(event.key===\'Enter\')doLogin()"/><button type="button" class="pw-eye" onclick="togglePwd(\'login-pw\',this)">👁</button></div></div>'
+    +forgotHtml
+    +errHtml
+    +'<button class="btn b-pri b-fw" onclick="doLogin()">Sign In →</button>'
+    +'</div></div></div><div class="login-footer">by L&amp;D Team</div></div>';
+}
+
+/* ═══════════════════════════════════════
+   APP HEADER
+═══════════════════════════════════════ */
+function hdr(){
+  var ic=S.role==='gm'?'👑':S.role==='mgr'?'👔':'🧑‍💼';
+  return'<div class="hdr"><div class="hdr-logo"><span style="font-size:20px">🚗</span><div><div class="hdr-fpl">FPL</div><div class="hdr-name">TATA Test Drive E-App</div></div></div>'
+    +'<div style="display:flex;align-items:center;gap:8px"><span class="user-chip">'+ic+' '+esc(S.user.name)+'</span><button class="logout-btn" onclick="doLogout()">Logout</button></div></div>';
+}
+
+/* ═══════════════════════════════════════
+   ADVISOR SCREENS
+═══════════════════════════════════════ */
+function advPage(){
+  if(S.screen==='new')return advNewForm();
+  if(S.screen==='gps')return advGPSScreen();
+  if(S.screen==='done')return advDoneScreen();
+  return advList();
+}
+
+function advList(){
+  var my=S.drives.filter(function(d){return d.advisorId===S.user.id;});
+  var cards=my.length?my.map(function(d){return driveCard(d,'adv');}).join(''):empt('🚗','No test drives yet','Tap "+ New Request" to submit one');
+  return'<div class="page"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">'
+    +'<div><h2 class="page-title">My Test Drives</h2><div class="sub-txt">'+my.length+' request'+(my.length!==1?'s':'')+'</div></div>'
+    +'<button class="btn b-pri" onclick="S.screen=\'new\';render()">＋ New Request</button></div>'+cards+'</div>';
+}
+
+function advNewForm(){
+  return'<div class="page">'+bkRow('New Test Drive Request','Sent to Showroom Manager for approval')
+    +'<div class="card"><div class="sec-lbl">👤 Customer Details</div>'
+    +tField('cn','Customer Name','Full name','text','',true)
+    +tField('cm','Mobile Number','+91 00000 00000','tel','',true)
+    +'</div>'
+    +'<div class="card"><div class="sec-lbl">🚗 Vehicle Details</div>'
+    +regSelectHtml()
+    +roField('mod-ro','Model')
+    +roField('tr-ro','Transmission')
+    +roField('ft-ro','Fuel Type')
+    +tField('os','Current ODO (km)','e.g. 12540','number','',true,'Record the ODO before leaving the showroom')
+    +'</div>'
+    +'<div class="card"><div class="sec-lbl">📍 Test Drive Details</div>'
+    +tField('loc','Customer Location / Address','e.g. 42 Main Street, Chennai','text','',true)
+    +'</div>'
+    +'<button class="btn b-pri b-fw" onclick="submitNew()">Submit for Manager Approval →</button></div>';
+}
+
+function advGPSScreen(){
+  var d=activeD();
+  if(!d)return advList();
+  var gpsContent='';
+  if(S.gpsLoad){
+    gpsContent='<div style="text-align:center;padding:32px;border:2px dashed #cbd5e1;border-radius:14px;background:#f8fafc">'
+      +'<div style="font-size:40px;margin-bottom:10px">⏳</div>'
+      +'<div style="font-size:15px;font-weight:800;color:#94a3b8">Detecting GPS location…</div></div>';
+  }else if(S.gps){
+    gpsContent='<div style="background:#f5f3ff;border-radius:14px;padding:16px;border:1px solid #c4b5fd">'
+      +'<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">'
+      +'<span style="font-size:24px">📍</span>'
+      +'<div><div style="font-size:14px;font-weight:800;color:#7c3aed">GPS Location Captured</div>'
+      +'<div style="font-size:12px;color:#7c3aed;margin-top:2px">Accuracy: ±'+Math.round(S.gps.acc)+' metres</div></div></div>'
+      +'<div style="font-family:monospace;font-size:14px;color:#1e293b;background:#fff;border-radius:8px;padding:10px 14px;margin-bottom:12px;border:1px solid #e2e8f0;word-break:break-all">'
+      +S.gps.lat.toFixed(6)+', '+S.gps.lng.toFixed(6)+'</div>'
+      +'<a href="'+esc(S.gps.url)+'" target="_blank" style="color:#7c3aed;font-size:13px;font-weight:700;text-decoration:none">🗺 Open in Google Maps ↗</a><br>'
+      +'<button onclick="getGPS()" style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;text-decoration:underline;margin-top:10px;padding:0">🔄 Refresh GPS</button></div>';
+  }else{
+    var errHtml=S.gpsErr?'<div style="margin-top:12px;padding:10px 14px;background:#fef2f2;border-radius:10px;font-size:13px;color:#dc2626;border:1px solid #fecaca">⚠️ '+esc(S.gpsErr)+'<div style="font-size:11px;margin-top:4px">Browser Settings → Site Permissions → Location → Allow</div></div>':'';
+    gpsContent='<button onclick="getGPS()" style="width:100%;padding:24px 16px;border-radius:14px;border:2px dashed #7c3aed;background:#f5f3ff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:inherit">'
+      +'<span style="font-size:40px">📡</span>'
+      +'<span style="font-size:15px;font-weight:800;color:#7c3aed">Tap to Capture My Exact Location</span>'
+      +'<span style="font-size:12px;color:#94a3b8">High-accuracy GPS · Allow location access when prompted</span></button>'+errHtml;
+  }
+  var shareBtn=S.gps
+    ?'<button class="btn b-pur b-fw" style="margin-top:12px" onclick="shareGPS()">Share GPS Location with Manager →</button>'
+    :'<button class="btn b-pur b-fw" style="margin-top:12px" disabled>Share GPS Location with Manager →</button>';
+  return'<div class="page">'+bkRow('Share GPS Location','Exact coordinates sent to Manager — view only')
+    +'<div class="card" style="background:#f0fdf4;border:1px solid #a7f3d0"><div style="display:flex;gap:12px;align-items:flex-start">'
+    +'<span style="font-size:24px">✅</span>'
+    +'<div><div style="font-weight:800;color:#065f46;font-size:15px">Test Drive Approved</div>'
+    +'<div style="font-size:13px;color:#047857;margin-top:3px">'+esc(d.model)+' · '+esc(d.regNo)+' · '+esc(d.customerName)+'</div></div></div></div>'
+    +'<div class="card"><div class="sec-lbl">📡 Capture Exact GPS Location</div>'+gpsContent+'</div>'
+    +shareBtn+'</div>';
+}
+
+function advDoneScreen(){
+  var d=activeD();
+  if(!d)return advList();
+  return'<div class="page">'+bkRow('Complete Test Drive','Record end ODO and vehicle condition')
+    +'<div class="card" style="background:#f0f9ff;border:1px solid #bae6fd">'
+    +'<div style="font-size:13px;font-weight:700;color:#0369a1;margin-bottom:12px">'+esc(d.model)+' · '+esc(d.regNo)+' · '+esc(d.transmission)+' · '+esc(d.fuelType)+'</div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center">'
+    +'<div><div class="ii-l" style="color:#0369a1">Start ODO</div><div style="font-size:22px;font-weight:900;color:#002244">'+Number(d.odoStart).toLocaleString()+'</div><div style="font-size:11px;color:#94a3b8">km</div></div>'
+    +'<div style="font-size:22px;color:#e2e8f0">→</div>'
+    +'<div style="text-align:right"><div class="ii-l" style="color:#0369a1">End ODO</div><div style="font-size:22px;font-weight:900;color:#e2e8f0">—</div><div style="font-size:11px;color:#94a3b8">km</div></div>'
+    +'</div></div>'
+    +'<div class="card">'
+    +tField('odo-end','End ODO Reading (km)','Enter ODO on return to showroom','number','',true)
+    +aField('issues','Vehicle Issues (optional)','Note any issues… Leave blank if none.','',4)
+    +'</div>'
+    +'<button class="btn b-grn b-fw" onclick="completeDrive()">✓ Mark Test Drive Complete</button></div>';
+}
+
+/* ═══════════════════════════════════════
+   MANAGER PAGE
+═══════════════════════════════════════ */
+function mgrPage(){
+  var pend=S.drives.filter(function(d){return d.status==='pending';});
+  var actv=S.drives.filter(function(d){return d.status==='approved'||d.status==='location_shared';});
+  var done=S.drives.filter(function(d){return d.status==='completed'||d.status==='rejected';});
+  var locs=S.drives.filter(function(d){return d.status==='location_shared';});
+  var pPwd=S.pwdReqs.filter(function(r){return r.type==='advisor'&&r.status==='pending';});
+  var comp=done.filter(function(d){return d.status==='completed';}).length;
+
+  var tabs=[{id:'pend',l:'⏳ New',n:pend.length},{id:'actv',l:'🟢 Active',n:actv.length},{id:'done',l:'📋 History',n:done.length},{id:'team',l:'👥 Team',n:S.advisors.length},{id:'req',l:'🔑 Resets',n:pPwd.length}];
+  var tabBar=tabs.map(function(t){var on=S.mgrTab===t.id;return'<button class="tab'+(on?' on':'')+'" onclick="S.mgrTab=\''+t.id+'\';render()">'+esc(t.l)+(t.n>0?'<span class="tbadge '+(on?'on':'off')+'">'+t.n+'</span>':'')+'</button>';}).join('');
+
+  var stats=''
+    +'<div class="row" style="margin:16px 0">'
+    +[{l:'Pending',n:pend.length,bg:'#fef3c7',c:'#92400e'},{l:'Active',n:actv.length,bg:'#ecfdf5',c:'#065f46'},{l:'Done',n:comp,bg:'#f3f4f6',c:'#374151'},{l:'Total',n:S.drives.length,bg:'#eff6ff',c:'#1e40af'}]
+    .map(function(x){return'<div class="stat-box" style="background:'+x.bg+'"><div style="font-size:20px;font-weight:900;color:'+x.c+'">'+x.n+'</div><div style="font-size:10px;font-weight:700;color:'+x.c+';text-transform:uppercase">'+x.l+'</div></div>';}).join('')
+    +'</div>';
+
+  var locAlert=locs.length
+    ?'<div class="info-banner" style="background:#ede9fe;border:1.5px solid #c4b5fd"><span style="font-size:22px;margin-top:2px">📍</span><div>'
+      +'<div style="font-weight:800;color:#5b21b6;font-size:14px">'+locs.length+' Advisor'+(locs.length>1?'s are':' is')+' currently on location</div>'
+      +'<div style="font-size:12px;color:#7c3aed;margin-top:4px;line-height:1.8">'
+      +locs.map(function(d){return'🧑‍💼 <strong>'+esc(d.advisorName)+'</strong> → '+esc(d.customerName)+' ('+esc(d.model)+')'+(d.locationMapsUrl?' <a href="'+esc(d.locationMapsUrl)+'" target="_blank" style="color:#7c3aed;font-weight:700;text-decoration:none">· Maps ↗</a>':'');}).join('<br>')
+      +'</div></div></div>':'';
+
+  var content='';
+  if(S.mgrTab==='pend') content=pend.length?pend.map(function(d){return driveCard(d,'mgr');}).join(''):empt('⏳','No pending approvals','All clear!');
+  else if(S.mgrTab==='actv') content=actv.length?actv.map(function(d){return driveCard(d,'mgr');}).join(''):empt('🚗','No active test drives');
+  else if(S.mgrTab==='done') content=done.length?done.map(function(d){return driveCard(d,'mgr');}).join(''):empt('📋','No history yet');
+  else if(S.mgrTab==='team') content=teamTab();
+  else if(S.mgrTab==='req') content=pwdTab('advisor');
+
+  return'<div class="page">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px">'
+    +'<div><h2 class="page-title">Manager Dashboard</h2><div class="sub-txt">'+pend.length+' pending · '+actv.length+' active · '+comp+' completed</div>'
+    +'<div class="live"><span class="live-dot"></span>Live updates automatically</div></div>'
+    +'<button class="btn b-ok b-sm" onclick="exportCSV()">📥 Export CSV</button></div>'
+    +locAlert+stats+'<div class="tab-bar">'+tabBar+'</div>'+content+'</div>';
+}
+
+/* ═══════════════════════════════════════
+   TEAM TAB
+═══════════════════════════════════════ */
+function teamTab(){
+  var html='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'
+    +'<div><div style="font-weight:900;color:#002244;font-size:17px">Customer Advisors</div>'
+    +'<div style="font-size:12px;color:#94a3b8">'+S.advisors.length+' account'+(S.advisors.length!==1?'s':'')+'</div></div>'
+    +'<button class="btn b-pri b-sm" onclick="S.showAddAdv=!S.showAddAdv;render()">'+(S.showAddAdv?'Cancel':'+ Add Advisor')+'</button></div>';
+
+  if(S.showAddAdv){
+    html+='<div class="card" style="background:#f8fafc;border:1px solid #e2e8f0"><div class="sec-lbl">New Advisor Account</div>'
+      +tField('adv-id','Advisor ID','e.g. CA004','text','',true)
+      +tField('adv-name','Full Name','Full name','text','',true)
+      +pwField('adv-pwd','Password','Set a password',true)
+      +'<div id="adv-err" style="color:#dc2626;font-size:13px;margin-bottom:12px;font-weight:600;display:none"></div>'
+      +'<button class="btn b-pri b-fw" onclick="addAdv()">Add Advisor Account</button></div>';
+  }
+
+  if(!S.advisors.length){html+=empt('👥','No advisors added','Click "+ Add Advisor" to create accounts');return html;}
+  S.advisors.forEach(function(a){
+    var del=S.delAdvId===a.id;
+    html+='<div class="card" style="padding:14px 18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+      +'<div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="background:#eef2ff">🧑‍💼</div>'
+      +'<div><div style="font-weight:700;color:#002244">'+esc(a.name)+'</div><div style="font-size:12px;color:#94a3b8">ID: '+esc(a.id)+'</div></div></div>'
+      +(del
+        ?'<div class="row"><button class="btn b-red b-sm" onclick="delAdv(\''+a.id+'\')">Confirm</button><button class="btn b-neu b-sm" onclick="S.delAdvId=null;render()">Cancel</button></div>'
+        :'<button class="btn b-del b-sm" onclick="S.delAdvId=\''+a.id+'\';render()">Remove</button>')
+      +'</div></div>';
+  });
+  return html;
+}
+
+/* ═══════════════════════════════════════
+   PASSWORD RESET REQUESTS TAB
+═══════════════════════════════════════ */
+function pwdTab(type){
+  var reqs=S.pwdReqs.filter(function(r){return r.type===type&&r.status==='pending';});
+  if(!reqs.length)return empt('🔑','No password requests','Reset requests will appear here');
+  return reqs.map(function(r){
+    var open=S.resetPwdId===r.id;
+    return'<div class="card">'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">'
+      +'<div><div style="font-weight:800;color:#002244;font-size:15px">'+esc(r.targetName)+'</div>'
+      +'<div style="font-size:12px;color:#94a3b8">ID: '+esc(r.targetId)+' · Requested '+fmt(r.requestedAt)+'</div></div>'
+      +'<span style="background:#fef3c7;color:#92400e;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700">⏳ Pending</span></div>'
+      +(open
+        ?pwField('new-pwd-'+r.id,'Set New Password','Enter a new password',true)
+          +'<div class="row"><button class="btn b-neu b-f1" onclick="S.resetPwdId=null;render()">Cancel</button>'
+          +'<button class="btn b-ok b-f1" onclick="approveReset(\''+r.id+'\',\''+type+'\')">✅ Set &amp; Approve</button></div>'
+        :'<button class="btn b-pur b-fw" onclick="S.resetPwdId=\''+r.id+'\';render()">🔑 Set New Password</button>')
+      +'</div>';
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   GM PAGE
+═══════════════════════════════════════ */
+function gmPage(){
+  var pMgr=S.pwdReqs.filter(function(r){return r.type==='manager'&&r.status==='pending';}).length;
+  var tabs=[{id:'ov',l:'📊 Overview',n:0},{id:'mgrs',l:'👔 Managers',n:S.managers.length},{id:'req',l:'🔑 Resets',n:pMgr},{id:'veh',l:'🚘 Categories',n:0},{id:'fleet',l:'🚗 Fleet',n:S.fleet.length}];
+  var tabBar=tabs.map(function(t){var on=S.gmTab===t.id;return'<button class="tab'+(on?' on':'')+'" onclick="S.gmTab=\''+t.id+'\';render()">'+esc(t.l)+(t.n>0?'<span class="tbadge '+(on?'on':'off')+'">'+t.n+'</span>':'')+'</button>';}).join('');
+  var content='';
+  if(S.gmTab==='ov') content=gmOverview();
+  else if(S.gmTab==='mgrs') content=mgrsTab();
+  else if(S.gmTab==='req') content=pwdTab('manager');
+  else if(S.gmTab==='veh') content=vehTab();
+  else if(S.gmTab==='fleet') content=fleetTab();
+  return'<div class="page">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px">'
+    +'<div><h2 class="page-title">GM Dashboard</h2><div class="sub-txt">Showroom-wide overview &amp; controls</div>'
+    +'<div class="live"><span class="live-dot"></span>Live updates automatically</div></div>'
+    +'<button class="btn b-ok b-sm" onclick="exportCSV()">📥 Export CSV</button></div>'
+    +'<div class="tab-bar" style="margin-top:16px">'+tabBar+'</div>'+content+'</div>';
+}
+
+function gmOverview(){
+  var pend=S.drives.filter(function(d){return d.status==='pending';}).length;
+  var actv=S.drives.filter(function(d){return d.status==='approved'||d.status==='location_shared';}).length;
+  var comp=S.drives.filter(function(d){return d.status==='completed';}).length;
+  var rej=S.drives.filter(function(d){return d.status==='rejected';}).length;
+  var stats=[{l:'Managers',n:S.managers.length,bg:'#fff7ed',c:'#9a3412'},{l:'Advisors',n:S.advisors.length,bg:'#eef2ff',c:'#3730a3'},{l:'Pending',n:pend,bg:'#fef3c7',c:'#92400e'},{l:'Active',n:actv,bg:'#ecfdf5',c:'#065f46'},{l:'Completed',n:comp,bg:'#f3f4f6',c:'#374151'},{l:'Rejected',n:rej,bg:'#fef2f2',c:'#991b1b'}];
+  var stHtml='<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">'+stats.map(function(x){return'<div style="flex:1 1 30%;min-width:90px;background:'+x.bg+';border-radius:12px;padding:10px 6px;text-align:center"><div style="font-size:20px;font-weight:900;color:'+x.c+'">'+x.n+'</div><div style="font-size:10px;font-weight:700;color:'+x.c+';text-transform:uppercase">'+x.l+'</div></div>';}).join('')+'</div>';
+  var recent=S.drives.slice(0,8).map(function(d){return'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9"><div><div style="font-weight:700;color:#002244;font-size:13px">'+esc(d.customerName)+' · '+esc(d.model)+'</div><div style="font-size:11px;color:#94a3b8">'+esc(d.advisorName)+' · '+fmt(d.createdAt)+'</div></div>'+stBadge(d.status)+'</div>';}).join('');
+  return stHtml+'<div class="card"><div class="sec-lbl">📊 Recent Activity</div>'+(recent||'<div style="font-size:13px;color:#94a3b8;padding:8px 0">No test drives yet.</div>')+'</div>';
+}
+
+function mgrsTab(){
+  var html='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'
+    +'<div><div style="font-weight:900;color:#002244;font-size:17px">Showroom Managers</div>'
+    +'<div style="font-size:12px;color:#94a3b8">'+S.managers.length+' account'+(S.managers.length!==1?'s':'')+'</div></div>'
+    +'<button class="btn b-pri b-sm" onclick="S.showAddMgr=!S.showAddMgr;render()">'+(S.showAddMgr?'Cancel':'+ Add Manager')+'</button></div>';
+  if(S.showAddMgr){
+    html+='<div class="card" style="background:#f8fafc;border:1px solid #e2e8f0"><div class="sec-lbl">New Manager Account</div>'
+      +tField('mgr-id','Manager ID','e.g. MGR003','text','',true)
+      +tField('mgr-name','Full Name','Full name','text','',true)
+      +pwField('mgr-pwd','Password','Set a password',true)
+      +'<div id="mgr-err" style="color:#dc2626;font-size:13px;margin-bottom:12px;font-weight:600;display:none"></div>'
+      +'<button class="btn b-pri b-fw" onclick="addMgr()">Add Manager Account</button></div>';
+  }
+  if(!S.managers.length){html+=empt('👔','No managers added','Click "+ Add Manager"');return html;}
+  S.managers.forEach(function(m){
+    var ed=S.editMgrId===m.id,rs=S.resetMgrId===m.id,dl=S.delMgrId===m.id;
+    html+='<div class="card" style="padding:14px 18px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:'+(ed||rs?'10px':'0')+'">'
+      +'<div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="background:#fff7ed">👔</div>'
+      +'<div><div style="font-weight:700;color:#002244">'+esc(m.name)+'</div><div style="font-size:12px;color:#94a3b8">ID: '+esc(m.id)+'</div></div></div>'
+      +(dl
+        ?'<div class="row"><button class="btn b-red b-sm" onclick="delMgr(\''+m.id+'\')">Confirm</button><button class="btn b-neu b-sm" onclick="S.delMgrId=null;render()">Cancel</button></div>'
+        :'<div class="row" style="flex-wrap:wrap;justify-content:flex-end">'
+          +'<button class="btn b-neu b-sm" onclick="S.editMgrId=S.editMgrId===\''+m.id+'\'?null:\''+m.id+'\';S.resetMgrId=null;render()">✏️ Edit</button>'
+          +'<button class="btn b-pur b-sm" onclick="S.resetMgrId=S.resetMgrId===\''+m.id+'\'?null:\''+m.id+'\';S.editMgrId=null;render()">🔑 Reset</button>'
+          +'<button class="btn b-del b-sm" onclick="S.delMgrId=\''+m.id+'\';render()">Remove</button></div>')
+      +'</div>'
+      +(ed?'<div style="padding-top:10px;border-top:1px solid #e2e8f0">'+tField('edit-name-'+m.id,'Full Name','Full name','text',m.name)+'<div class="row"><button class="btn b-neu b-f1" onclick="S.editMgrId=null;render()">Cancel</button><button class="btn b-ok b-f1" onclick="renameMgr(\''+m.id+'\')">Save Name</button></div></div>':'')
+      +(rs?'<div style="padding-top:10px;border-top:1px solid #e2e8f0">'+pwField('rst-pwd-'+m.id,'New Password','Set a new password')+'<div class="row"><button class="btn b-neu b-f1" onclick="S.resetMgrId=null;render()">Cancel</button><button class="btn b-ok b-f1" onclick="resetMgrPwd(\''+m.id+'\')">Set Password</button></div></div>':'')
+      +'</div>';
+  });
+  return html;
+}
+
+function vehTab(){
+  function cat(title,key,ph){
+    var items=S.veh[key];
+    var rows=items.length?items.map(function(item,i){
+      return'<div class="chip-row"><span style="font-size:13px;font-weight:600;color:#1e293b">'+esc(item)+'</span>'
+        +'<div class="row">'
+        +'<button class="btn b-neu b-sm" style="padding:4px 8px" onclick="editVeh(\''+key+'\','+i+')">✏️</button>'
+        +'<button class="btn b-del b-sm" style="padding:4px 8px" onclick="delVeh(\''+key+'\','+i+')">🗑</button>'
+        +'</div></div>';
+    }).join(''):'<div style="font-size:13px;color:#94a3b8;padding:8px 0">No items yet.</div>';
+    return'<div class="card"><div class="sec-lbl">'+title+'</div>'
+      +'<div class="row" style="margin-bottom:12px">'
+      +'<input type="text" id="veh-new-'+key+'" class="inp" placeholder="'+esc(ph)+'"/>'
+      +'<button class="btn b-pri b-sm" onclick="addVeh(\''+key+'\')">+ Add</button>'
+      +'</div>'+rows+'</div>';
+  }
+  return'<div class="card" style="background:#fffbeb;border:1px solid #fde68a"><div style="font-size:12px;color:#92400e;font-weight:600">These lists power the dropdowns advisors and the Fleet form use. Add or remove options here.</div></div>'
+    +cat('🚘 Vehicle Models','models','e.g. Nexon.EV')+cat('⚙️ Transmission Types','transmissions','e.g. AMT')+cat('⛽ Fuel Types','fuelTypes','e.g. CNG');
+}
+
+/* ═══════════════════════════════════════
+   FLEET TAB (Registered Vehicles / Reg. No.)
+═══════════════════════════════════════ */
+function fleetTab(){
+  var html='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'
+    +'<div><div style="font-weight:900;color:#002244;font-size:17px">Registered Vehicles</div>'
+    +'<div style="font-size:12px;color:#94a3b8">'+S.fleet.length+' vehicle'+(S.fleet.length!==1?'s':'')+' · powers the Advisor registration number dropdown</div></div>'
+    +'<button class="btn b-pri b-sm" onclick="S.showAddFleet=!S.showAddFleet;render()">'+(S.showAddFleet?'Cancel':'+ Add Vehicle')+'</button></div>';
+
+  if(S.showAddFleet){
+    html+='<div class="card" style="background:#f8fafc;border:1px solid #e2e8f0"><div class="sec-lbl">New Registered Vehicle</div>'
+      +tField('fl-reg','Registration Number','e.g. TN 01 AB 1234','text','',true)
+      +sField('fl-model','Model',S.veh.models,'','Select model',true)
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      +sField('fl-trans','Transmission',S.veh.transmissions,'','Select',true)
+      +sField('fl-fuel','Fuel Type',S.veh.fuelTypes,'','Select',true)
+      +'</div>'
+      +'<div id="fleet-err" style="color:#dc2626;font-size:13px;margin-bottom:12px;font-weight:600;display:none"></div>'
+      +'<button class="btn b-pri b-fw" onclick="addFleet()">Add Vehicle</button></div>';
+  }
+
+  if(!S.fleet.length){html+=empt('🚗','No vehicles registered yet','Add a registration number so advisors can select it');return html;}
+
+  S.fleet.forEach(function(v){
+    var ed=S.editFleetId===v.id,dl=S.delFleetId===v.id;
+    html+='<div class="card" style="padding:14px 18px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:'+(ed?'10px':'0')+'">'
+      +'<div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="background:#eff6ff">🚗</div>'
+      +'<div><div style="font-weight:700;color:#002244">'+esc(v.regNo)+'</div>'
+      +'<div style="font-size:12px;color:#94a3b8">'+esc(v.model)+' · '+esc(v.transmission)+' · '+esc(v.fuelType)+'</div></div></div>'
+      +(dl
+        ?'<div class="row"><button class="btn b-red b-sm" onclick="delFleet(\''+v.id+'\')">Confirm</button><button class="btn b-neu b-sm" onclick="S.delFleetId=null;render()">Cancel</button></div>'
+        :'<div class="row"><button class="btn b-neu b-sm" onclick="S.editFleetId=\''+v.id+'\';S.delFleetId=null;render()">✏️ Edit</button><button class="btn b-del b-sm" onclick="S.delFleetId=\''+v.id+'\';render()">Remove</button></div>')
+      +'</div>'
+      +(ed
+        ?'<div style="padding-top:10px;border-top:1px solid #e2e8f0">'
+          +tField('efl-reg-'+v.id,'Registration Number','','text',v.regNo,true)
+          +sField('efl-model-'+v.id,'Model',S.veh.models,v.model,'Select model',true)
+          +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+          +sField('efl-trans-'+v.id,'Transmission',S.veh.transmissions,v.transmission,'Select',true)
+          +sField('efl-fuel-'+v.id,'Fuel Type',S.veh.fuelTypes,v.fuelType,'Select',true)
+          +'</div>'
+          +'<div class="row"><button class="btn b-neu b-f1" onclick="S.editFleetId=null;render()">Cancel</button><button class="btn b-ok b-f1" onclick="saveFleetEdit(\''+v.id+'\')">Save Changes</button></div></div>'
+        :'')
+      +'</div>';
+  });
+  return html;
+}
+
+/* ═══════════════════════════════════════
+   RENDER
+═══════════════════════════════════════ */
+function render(){
+  var app=document.getElementById('app');
+  if(!app)return;
+  if(S.loading){
+    app.innerHTML='<div style="min-height:100vh;background:#002244;display:flex;align-items:center;justify-content:center"><div style="color:#E8961A;font-size:16px;font-weight:700">Loading FPL TATA E-App…</div></div>';
+    return;
+  }
+  if(!S.loggedIn){app.innerHTML=loginPage();return;}
+  var content='';
+  if(S.role==='adv') content=advPage();
+  else if(S.role==='mgr') content=mgrPage();
+  else if(S.role==='gm') content=gmPage();
+  app.innerHTML='<div class="app-shell">'+hdr()+content+'</div>';
+}
+
+/* ═══════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════ */
+function togglePwd(id,btn){
+  var el=document.getElementById(id);
+  if(!el)return;
+  if(el.type==='password'){el.type='text';btn.textContent='🙈';}
+  else{el.type='password';btn.textContent='👁';}
+}
+
+function doLogin(){
+  var id=(gv('login-id')||'').trim();
+  var pw=gv('login-pw')||'';
+  S.loginErr='';
+  if(!id||!pw){S.loginErr='Please enter your ID and password.';render();return;}
+  if(S.selRole==='gm'){
+    if(id===S.gm.id&&pw===S.gm.password){S.loggedIn=true;S.role='gm';S.user={id:S.gm.id,name:S.gm.name};S.selRole=null;render();}
+    else{S.loginErr='Invalid GM ID or Password.';render();}
+    return;
+  }
+  if(S.selRole==='mgr'){
+    var fm=null;
+    for(var i=0;i<S.managers.length;i++){if(S.managers[i].id===id&&S.managers[i].password===pw){fm=S.managers[i];break;}}
+    if(fm){S.loggedIn=true;S.role='mgr';S.user={id:fm.id,name:fm.name};S.mgrTab='pend';S.selRole=null;render();}
+    else{S.loginErr='Invalid Manager ID or Password.';render();}
+    return;
+  }
+  var fa=null;
+  for(var j=0;j<S.advisors.length;j++){if(S.advisors[j].id===id&&S.advisors[j].password===pw){fa=S.advisors[j];break;}}
+  if(fa){S.loggedIn=true;S.role='adv';S.user={id:fa.id,name:fa.name};S.screen='list';S.selRole=null;render();}
+  else{S.loginErr='Invalid Advisor ID or Password.';render();}
+}
+
+function doLogout(){
+  S.loggedIn=false;S.role=null;S.user=null;
+  S.screen='list';S.activeDriveId=null;S.selRole=null;
+  S.loginErr='';S.forgotMode=false;S.forgotMsg=null;S.gps=null;
+  render();
+}
+
+function doForgot(){
+  var tid=(gv('forgot-id')||'').trim();
+  if(!tid)return;
+  var type=S.selRole==='mgr'?'manager':'advisor';
+  var list=type==='advisor'?S.advisors:S.managers;
+  var found=null;
+  for(var i=0;i<list.length;i++){if(list[i].id===tid){found=list[i];break;}}
+  if(!found){S.forgotMsg={ok:false,message:(type==='advisor'?'Advisor':'Manager')+' ID not found.'};render();return;}
+  for(var j=0;j<S.pwdReqs.length;j++){if(S.pwdReqs[j].targetId===tid&&S.pwdReqs[j].status==='pending'){S.forgotMsg={ok:true,message:'A request is already pending for this ID.'};render();return;}}
+  var req={id:mkId('PR'),type:type,targetId:found.id,targetName:found.name,requestedAt:now(),status:'pending',resolvedAt:null,resolvedBy:null};
+  savePwd(S.pwdReqs.concat([req]));
+  S.forgotMsg={ok:true,message:'Request sent! '+(type==='advisor'?'Your Manager':'The GM')+' will set a new password for you.'};
+  render();
+}
+
+function goBack(){
+  if(S.screen==='new'){S.screen='list';}
+  else if(S.screen==='gps'){S.gps=null;S.gpsErr=null;S.activeDriveId=null;S.screen='list';}
+  else if(S.screen==='done'){S.activeDriveId=null;S.screen='list';}
+  render();
+}
+
+function submitNew(){
+  var cn=(gv('cn')||'').trim(),cm=(gv('cm')||'').trim();
+  var regNo=gv('regsel')||'';
+  var mod=gv('mod-ro')||'',tr=gv('tr-ro')||'',ft=gv('ft-ro')||'';
+  var os=(gv('os')||'').trim(),loc=(gv('loc')||'').trim();
+  if(!cn||!cm||!regNo||!mod||!tr||!ft||!os||!loc){alert('Please fill in all required fields, including selecting a registration number.');return;}
+  var nd={id:mkId('TD'),status:'pending',advisorId:S.user.id,advisorName:S.user.name,customerName:cn,customerMobile:cm,model:mod,regNo:regNo,transmission:tr,fuelType:ft,odoStart:Number(os),location:loc,createdAt:now(),managerNote:'',managerActionAt:null,actionByManagerName:'',locationShared:'',locationMapsUrl:'',locationAccuracy:null,locationSharedAt:null,odoEnd:null,issues:'',completedAt:null};
+  saveDrives([nd].concat(S.drives));
+  S.screen='list';render();
+}
+
+function shareGPS(){
+  if(!S.gps||!S.activeDriveId)return;
+  var id=S.activeDriveId,g=S.gps;
+  saveDrives(S.drives.map(function(d){
+    if(d.id!==id)return d;
+    return Object.assign({},d,{status:'location_shared',locationShared:g.lat.toFixed(6)+', '+g.lng.toFixed(6),locationMapsUrl:g.url,locationAccuracy:Math.round(g.acc),locationSharedAt:now()});
+  }));
+  S.gps=null;S.activeDriveId=null;S.screen='list';render();
+}
+
+function completeDrive(){
+  var oe=(gv('odo-end')||'').trim();
+  var iss=(gv('issues')||'').trim();
+  if(!oe){alert('Please enter the end ODO reading.');return;}
+  var d=activeD();if(!d)return;
+  var st=Number(d.odoStart),en=Number(oe);
+  if(en<st){alert('End ODO must be greater than or equal to Start ODO ('+st.toLocaleString()+' km).');return;}
+  saveDrives(S.drives.map(function(x){
+    if(x.id!==d.id)return x;
+    return Object.assign({},x,{status:'completed',odoEnd:en,issues:iss,completedAt:now()});
+  }));
+  S.activeDriveId=null;S.screen='list';render();
+}
+
+function approveDrive(id){
+  var mn=S.user?S.user.name:'';
+  saveDrives(S.drives.map(function(d){
+    if(d.id!==id)return d;
+    return Object.assign({},d,{status:'approved',managerActionAt:now(),actionByManagerName:mn});
+  }));
+  render();
+}
+
+function confirmReject(id){
+  var note=(gv('rej-note-'+id)||'').trim();
+  var mn=S.user?S.user.name:'';
+  saveDrives(S.drives.map(function(d){
+    if(d.id!==id)return d;
+    return Object.assign({},d,{status:'rejected',managerNote:note,managerActionAt:now(),actionByManagerName:mn});
+  }));
+  S.rejId=null;render();
+}
+
+function addAdv(){
+  var id=(gv('adv-id')||'').trim(),name=(gv('adv-name')||'').trim(),pwd=gv('adv-pwd')||'';
+  var el=se('adv-err');
+  if(!id||!name||!pwd){if(el){el.textContent='All fields required.';el.style.display='block';}return;}
+  for(var i=0;i<S.advisors.length;i++){if(S.advisors[i].id===id){if(el){el.textContent='Advisor ID already exists.';el.style.display='block';}return;}}
+  saveAdvisors(S.advisors.concat([{id:id,name:name,password:pwd}]));
+  S.showAddAdv=false;render();
+}
+
+function delAdv(id){saveAdvisors(S.advisors.filter(function(a){return a.id!==id;}));S.delAdvId=null;render();}
+
+function approveReset(reqId,type){
+  var pwd=gv('new-pwd-'+reqId)||'';
+  if(!pwd.trim()){alert('Please enter a new password.');return;}
+  var req=null;
+  for(var i=0;i<S.pwdReqs.length;i++){if(S.pwdReqs[i].id===reqId){req=S.pwdReqs[i];break;}}
+  if(!req)return;
+  if(type==='advisor'){saveAdvisors(S.advisors.map(function(a){if(a.id!==req.targetId)return a;return Object.assign({},a,{password:pwd.trim()});}));}
+  else{saveManagers(S.managers.map(function(m){if(m.id!==req.targetId)return m;return Object.assign({},m,{password:pwd.trim()});}));}
+  savePwd(S.pwdReqs.map(function(r){if(r.id!==reqId)return r;return Object.assign({},r,{status:'approved',resolvedAt:now(),resolvedBy:S.user?S.user.name:''});}));
+  S.resetPwdId=null;render();
+}
+
+function addMgr(){
+  var id=(gv('mgr-id')||'').trim(),name=(gv('mgr-name')||'').trim(),pwd=gv('mgr-pwd')||'';
+  var el=se('mgr-err');
+  if(!id||!name||!pwd){if(el){el.textContent='All fields required.';el.style.display='block';}return;}
+  for(var i=0;i<S.managers.length;i++){if(S.managers[i].id===id){if(el){el.textContent='Manager ID already exists.';el.style.display='block';}return;}}
+  saveManagers(S.managers.concat([{id:id,name:name,password:pwd}]));
+  S.showAddMgr=false;render();
+}
+
+function delMgr(id){saveManagers(S.managers.filter(function(m){return m.id!==id;}));S.delMgrId=null;render();}
+
+function renameMgr(id){
+  var name=(gv('edit-name-'+id)||'').trim();
+  if(!name)return;
+  saveManagers(S.managers.map(function(m){if(m.id!==id)return m;return Object.assign({},m,{name:name});}));
+  S.editMgrId=null;render();
+}
+
+function resetMgrPwd(id){
+  var pwd=gv('rst-pwd-'+id)||'';
+  if(!pwd.trim())return;
+  saveManagers(S.managers.map(function(m){if(m.id!==id)return m;return Object.assign({},m,{password:pwd.trim()});}));
+  S.resetMgrId=null;render();
+}
+
+function addVeh(key){
+  var el=se('veh-new-'+key);if(!el)return;
+  var v=el.value.trim();if(!v)return;
+  for(var i=0;i<S.veh[key].length;i++){if(S.veh[key][i].toLowerCase()===v.toLowerCase()){alert('Already exists.');return;}}
+  var u=Object.assign({},S.veh);u[key]=S.veh[key].concat([v]);
+  saveVeh(u);render();
+}
+
+function delVeh(key,idx){
+  var u=Object.assign({},S.veh);var arr=S.veh[key].slice();arr.splice(idx,1);u[key]=arr;
+  saveVeh(u);render();
+}
+
+function editVeh(key,idx){
+  var old=S.veh[key][idx];
+  var nv=prompt('Edit "'+old+'":', old);
+  if(!nv||!nv.trim())return;
+  nv=nv.trim();
+  for(var i=0;i<S.veh[key].length;i++){if(i!==idx&&S.veh[key][i].toLowerCase()===nv.toLowerCase()){alert('Already exists.');return;}}
+  var u=Object.assign({},S.veh);var arr=S.veh[key].slice();arr[idx]=nv;u[key]=arr;
+  saveVeh(u);render();
+}
+
+function addFleet(){
+  var regNo=(gv('fl-reg')||'').trim();
+  var model=gv('fl-model')||'',trans=gv('fl-trans')||'',fuel=gv('fl-fuel')||'';
+  var el=se('fleet-err');
+  if(!regNo||!model||!trans||!fuel){if(el){el.textContent='All fields are required.';el.style.display='block';}return;}
+  for(var i=0;i<S.fleet.length;i++){if(S.fleet[i].regNo.toLowerCase()===regNo.toLowerCase()){if(el){el.textContent='This registration number already exists.';el.style.display='block';}return;}}
+  saveFleet(S.fleet.concat([{id:mkId('VH'),regNo:regNo,model:model,transmission:trans,fuelType:fuel}]));
+  S.showAddFleet=false;render();
+}
+
+function delFleet(id){saveFleet(S.fleet.filter(function(v){return v.id!==id;}));S.delFleetId=null;render();}
+
+function saveFleetEdit(id){
+  var regNo=(gv('efl-reg-'+id)||'').trim();
+  var model=gv('efl-model-'+id)||'',trans=gv('efl-trans-'+id)||'',fuel=gv('efl-fuel-'+id)||'';
+  if(!regNo||!model||!trans||!fuel){alert('All fields are required.');return;}
+  for(var i=0;i<S.fleet.length;i++){if(S.fleet[i].id!==id&&S.fleet[i].regNo.toLowerCase()===regNo.toLowerCase()){alert('This registration number already exists.');return;}}
+  saveFleet(S.fleet.map(function(v){if(v.id!==id)return v;return Object.assign({},v,{regNo:regNo,model:model,transmission:trans,fuelType:fuel});}));
+  S.editFleetId=null;render();
+}
+
+/* ═══════════════════════════════════════
+   SMART POLLING
+   Reads storage every few seconds but ONLY re-renders when
+   (a) something actually changed, AND (b) no form is being typed into.
+   This is what keeps approvals/locations live without ever wiping
+   whatever the person is currently typing.
+═══════════════════════════════════════ */
+function poll(){
+  var changed=false;
+
+  var d=ld(SK.d)||[]; var dj=JSON.stringify(d);
+  if(dj!==LAST.d){S.drives=d;LAST.d=dj;changed=true;}
+
+  var a=ld(SK.a)||S.advisors; var aj=JSON.stringify(a);
+  if(aj!==LAST.a){S.advisors=a;LAST.a=aj;changed=true;}
+
+  var m=ld(SK.m)||S.managers; var mj=JSON.stringify(m);
+  if(mj!==LAST.m){S.managers=m;LAST.m=mj;changed=true;}
+
+  var v=ld(SK.v)||S.veh; var vj=JSON.stringify(v);
+  if(vj!==LAST.v){S.veh=v;LAST.v=vj;changed=true;}
+
+  var p=ld(SK.p)||[]; var pj=JSON.stringify(p);
+  if(pj!==LAST.p){S.pwdReqs=p;LAST.p=pj;changed=true;}
+
+  var f=ld(SK.f)||[]; var fj=JSON.stringify(f);
+  if(fj!==LAST.f){S.fleet=f;LAST.f=fj;changed=true;}
+
+  if(changed&&S.loggedIn&&!isFormActive())render();
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+function init(){
+  var d=ld(SK.d),a=ld(SK.a),m=ld(SK.m),g=ld(SK.g),v=ld(SK.v),p=ld(SK.p),f=ld(SK.f);
+  S.drives=d||[];
+  if(a){S.advisors=a;}else{S.advisors=DEF_ADVS;sv(SK.a,DEF_ADVS);}
+  if(m){S.managers=m;}else{S.managers=DEF_MGRS;sv(SK.m,DEF_MGRS);}
+  if(g){S.gm=g;}else{S.gm=DEF_GM;sv(SK.g,DEF_GM);}
+  if(v){S.veh=v;}else{S.veh=DEF_VEH;sv(SK.v,DEF_VEH);}
+  S.pwdReqs=p||[];
+  if(f){S.fleet=f;}else{S.fleet=[];sv(SK.f,[]);}
+
+  LAST.d=JSON.stringify(S.drives);
+  LAST.a=JSON.stringify(S.advisors);
+  LAST.m=JSON.stringify(S.managers);
+  LAST.v=JSON.stringify(S.veh);
+  LAST.p=JSON.stringify(S.pwdReqs);
+  LAST.f=JSON.stringify(S.fleet);
+
+  S.loading=false;
+  render();
+  setInterval(poll,3000);
+
+  window.addEventListener('storage',function(e){
+    if(!e.key||!e.newValue)return;
+    try{
+      var val=JSON.parse(e.newValue);
+      var doRender=false;
+      if(e.key===SK.d){S.drives=val;LAST.d=e.newValue;doRender=true;}
+      else if(e.key===SK.a){S.advisors=val;LAST.a=e.newValue;doRender=true;}
+      else if(e.key===SK.m){S.managers=val;LAST.m=e.newValue;doRender=true;}
+      else if(e.key===SK.v){S.veh=val;LAST.v=e.newValue;doRender=true;}
+      else if(e.key===SK.p){S.pwdReqs=val;LAST.p=e.newValue;doRender=true;}
+      else if(e.key===SK.f){S.fleet=val;LAST.f=e.newValue;doRender=true;}
+      if(doRender&&S.loggedIn&&!isFormActive())render();
+    }catch(err){}
+  });
+}
+
+init();
+</script>
+</body>
+</html>
